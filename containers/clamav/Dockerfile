@@ -70,7 +70,7 @@
 # Integration run (containers enabled in a local `wrangler dev`, the only place they are):
 #   containers/clamav/test/integration.sh      (exits non-zero when Docker or containers are unavailable)
 
-FROM --platform=$BUILDPLATFORM golang:1.25-alpine@sha256:1ae0735f00daffa3aaf1363a5184c0d2dc55c78e3db4ec70241cdac97bf84b59 AS shim
+FROM --platform=$BUILDPLATFORM golang:1.27-alpine@sha256:8a75a689dd0c842764e6df05ff6d8a06fd2c2824f3668352f747bef28e6b39fa AS shim
 ARG TARGETOS
 ARG TARGETARCH
 WORKDIR /src
@@ -80,13 +80,13 @@ RUN test -z "$(gofmt -l .)" \
  && go test -count=1 ./... \
  && CGO_ENABLED=0 GOOS=$TARGETOS GOARCH=$TARGETARCH go build -trimpath -ldflags="-s -w" -o /out/hf-scanner .
 
-FROM alpine:3.22@sha256:5291449c3df73caf6ed85e649dec1b9e818b39a5d8c871e97afc13e9cd5e8fa8 AS fixtures
+FROM alpine:3.25@sha256:deacde40308b959536d03736c06b3d40e090189155a25fe244ec5c606cf9dc2e AS fixtures
 RUN apk add --no-cache zip
 COPY test/make-fixtures.sh test/holdfast-test.ndb /build/
 RUN /build/make-fixtures.sh /fixtures /build/holdfast-test.ndb
 
 # A literal FROM (not an ARG) so a digest-bump bot can update it; fetch-cvd.sh reads this line.
-FROM clamav/clamav:stable_base@sha256:751df8dc649cc977696f107c80db4960b6317a7cb511aebc8066f3b91db6b631 AS runtime
+FROM clamav/clamav:stable_base@sha256:ee425afd8686954aa1cb6588d92d38ede7b26323e8a1c16b4a9fa1d05032463a AS runtime
 ENV TZ=Etc/UTC \
     SIG_FRESH_HOURS=24
 COPY clamd.conf freshclam.conf /etc/clamav/
